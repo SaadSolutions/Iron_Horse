@@ -1,0 +1,13 @@
+[package]
+name = "iron_horse"
+version = "0.1.0"
+edition = "2021"
+description = "A small 2D game built with macroquad."
+
+[dependencies]
+macroquad = "0.4"
+
+# Dependencies are compiled with optimizations even in debug builds,
+# which keeps the game smooth while iterating on our own code.
+[profile.dev.package."*"]
+opt-level = 3
