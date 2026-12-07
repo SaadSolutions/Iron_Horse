@@ -1,14 +1,15 @@
 # Iron Horse
 
-A 2D game written in Rust with [macroquad](https://github.com/not-fl3/macroquad).
+A small top-down 2D RPG written in Rust with [macroquad](https://github.com/not-fl3/macroquad).
 
-Right now it is a plane with a circle you can move around.
+Walk around, pick up items, talk to characters through branching conversations,
+and save/load your progress. All graphics are placeholder shapes for now.
 
 ## Running
 
 ```sh
 cargo run            # play
-cargo test           # run the tests
+cargo test           # run the tests (also checks the content files for mistakes)
 ```
 
 On Linux you may need the system graphics/audio dev packages, e.g.
@@ -16,28 +17,65 @@ On Linux you may need the system graphics/audio dev packages, e.g.
 
 ## Controls
 
-| Action | Keys            |
-| ------ | --------------- |
-| Move   | WASD / arrows   |
+| Action                  | Keys                  |
+| ----------------------- | --------------------- |
+| Move                    | WASD / arrows         |
+| Talk / continue         | E, Space or Enter     |
+| Pick a dialogue choice  | 1–9                   |
+| Leave a conversation    | Esc                   |
+| Inventory               | I or Tab              |
+| Save / load             | F5 / F9               |
+
+Items are picked up by walking over them. The game saves to `savegame.ron`
+in the folder you run it from (it's plain text, so you can read it).
+
+## Adding content (no Rust needed)
+
+Everything in the world is described in `assets/`, and each file has comments
+explaining its format:
+
+| File                   | What it defines                                              |
+| ---------------------- | ------------------------------------------------------------ |
+| `assets/items.ron`     | Kinds of items: name, description, placeholder shape/color.  |
+| `assets/world.ron`     | Map size, player start, where characters and items are.      |
+| `assets/dialogue.ron`  | Conversations: lines, choices, conditions and effects.       |
+
+Run `cargo test` after editing: it reports typos such as a choice pointing
+to a dialogue node or item that doesn't exist.
+
+Dialogue choices can check **conditions** (`HasItem`, `Flag`, `NotFlag`) and
+trigger **effects** (`GiveItem`, `TakeItem`, `SetFlag`). Flags are named story
+facts (like `"returned_hammer"`) that any conversation can set or check, which
+is how characters react to what you've done elsewhere.
 
 ## Code layout
 
-| File            | Responsibility                                              |
-| --------------- | ----------------------------------------------------------- |
-| `src/main.rs`   | Window setup and the main loop. Nothing else.               |
-| `src/game.rs`   | `Game` owns all objects and calls their `update` / `draw`.  |
-| `src/world.rs`  | The plane: its bounds and the background grid.              |
-| `src/player.rs` | The player circle: movement and staying inside the plane.   |
-| `src/input.rs`  | Turns key presses into a `PlayerInput` (what the player wants). |
-| `src/config.rs` | Every tunable value (sizes, speeds, colors) in one place.   |
+| File                    | Responsibility                                                   |
+| ----------------------- | ---------------------------------------------------------------- |
+| `src/main.rs`           | Loads content, opens the window, runs the main loop.             |
+| `src/game.rs`           | `Game` owns everything; its `Mode` (exploring / talking / inventory) decides what input does. |
+| `src/config.rs`         | Tunable numbers and colors.                                       |
+| `src/content.rs`        | Loads and validates `assets/*.ron`.                               |
+| `src/progress.rs`       | What changes as you play (inventory, flags, picked-up items) plus `Condition`/`Effect`. |
+| `src/inventory.rs`      | Item counts.                                                      |
+| `src/dialogue/`         | Dialogue data model and `Conversation`, which steps through it.  |
+| `src/save.rs`           | `SaveData` and reading/writing save files.                        |
+| `src/player.rs`         | Player movement and collision.                                    |
+| `src/npc.rs`, `src/item.rs`, `src/world.rs` | Characters, items, and the map.               |
+| `src/camera.rs`         | Keeps the view centered on the player, inside the map.           |
+| `src/graphics.rs`       | **All placeholder art.** Swap in real sprites here.              |
+| `src/ui/`               | Dialogue box, inventory panel, HUD (labels, prompts, messages).  |
+| `src/input.rs`          | Key bindings → `Actions`.                                         |
+| `src/ids.rs`            | Typed ids (`ItemId`, `NpcId`, ...) so different kinds can't be mixed up. |
+| `src/geometry.rs`       | `Circle` overlap helpers.                                         |
 
-### Adding something new
+### Guidelines for extending
 
-1. Create a module (e.g. `src/enemy.rs`) with a struct that has `update` and `draw` methods.
-2. Register it with `mod enemy;` in `main.rs`.
-3. Store it in `Game` and call its `update` / `draw` from `Game::update` / `Game::draw`.
-4. Put its tunable numbers in `config.rs`.
-
-Keep logic (`update`) separate from rendering (`draw`), and pass in what it needs
-(like `dt` and bounds) rather than reading global state, so it can be unit-tested
-the way `player.rs` and `input.rs` are.
+- **Logic and drawing stay apart.** `update`-style code takes plain inputs
+  (`dt`, bounds, `Actions`) and can be unit-tested; drawing code only reads state.
+- **New screen?** Add a `Mode` variant in `game.rs`, an `update_*` method, and a
+  case in `draw_interface`.
+- **New condition or effect?** Add a variant in `progress.rs` and handle it in
+  `Progress::meets` / `Progress::apply`. It's immediately usable from dialogue.
+- **New saved state?** Put it in `Progress` (it's saved automatically). If old
+  saves can no longer load, bump `SAVE_VERSION` in `save.rs`.

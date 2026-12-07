@@ -1,0 +1,49 @@
+// Every kind of item in the game.
+//
+// Each entry is keyed by its id (used everywhere else to refer to it).
+//   shape: Circle | Square | Diamond | Triangle   (placeholder graphic)
+//   color: (red, green, blue), each from 0.0 to 1.0
+{
+    "apple": (
+        name: "Apple",
+        description: "Crisp and red. Old Tomas loves these.",
+        shape: Circle,
+        color: (0.85, 0.2, 0.2),
+    ),
+    "coin": (
+        name: "Coin",
+        description: "A worn copper coin.",
+        shape: Circle,
+        color: (0.95, 0.75, 0.2),
+    ),
+    "hammer": (
+        name: "Smith's Hammer",
+        description: "Heavy, with GRETA scratched into the handle.",
+        shape: Square,
+        color: (0.55, 0.55, 0.6),
+    ),
+    "crystal": (
+        name: "Blue Crystal",
+        description: "It hums faintly when you hold it.",
+        shape: Diamond,
+        color: (0.3, 0.7, 0.95),
+    ),
+    "mushroom": (
+        name: "Glowcap",
+        description: "A mushroom that glows in the dark. Probably not edible.",
+        shape: Triangle,
+        color: (0.6, 0.85, 0.3),
+    ),
+    "lantern": (
+        name: "Lantern",
+        description: "A sturdy lantern from Old Tomas.",
+        shape: Square,
+        color: (0.95, 0.55, 0.15),
+    ),
+    "amulet": (
+        name: "Crystal Amulet",
+        description: "Forged by Greta from two blue crystals.",
+        shape: Diamond,
+        color: (0.4, 0.5, 1.0),
+    ),
+}

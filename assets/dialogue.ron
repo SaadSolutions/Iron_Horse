@@ -1,0 +1,143 @@
+// Conversations, keyed by dialogue id (an NPC's `dialogue` field in world.ron).
+//
+// entries: where a conversation starts. The first entry whose `requires`
+//          are all met is used, so put special cases first and an entry
+//          with no `requires` last as the fallback.
+// nodes:   each node is a line the character says, plus the player's choices.
+//
+// A choice can have:
+//   requires: [...]  only shown if all are met
+//   effects:  [...]  applied when picked
+//   next:     "node" where to go; leave it out to end the conversation
+//
+// Conditions: HasItem("item", count), Flag("flag"), NotFlag("flag")
+// Effects:    GiveItem("item", count), TakeItem("item", count), SetFlag("flag")
+#![enable(implicit_some)]
+{
+    "greta": (
+        entries: [
+            (requires: [Flag("returned_hammer")], node: "grateful"),
+            (requires: [Flag("met_greta")], node: "again"),
+            (node: "hello"),
+        ],
+        nodes: {
+            "hello": (
+                text: "Name's Greta. I'd offer to fix something for you, but some fool walked off with my hammer.",
+                choices: [
+                    (text: "I'll keep an eye out for it.", effects: [SetFlag("met_greta")], next: "promise"),
+                    (text: "Any idea where it went?", effects: [SetFlag("met_greta")], next: "clue"),
+                    (text: "Not my problem.", effects: [SetFlag("met_greta")]),
+                ],
+            ),
+            "clue": (
+                text: "Wren passes through here a lot. Ask them; wanderers see everything.",
+                choices: [
+                    (text: "I'll ask around.", next: "promise"),
+                ],
+            ),
+            "promise": (
+                text: "Bring it back and I'll make it worth your while.",
+            ),
+            "again": (
+                text: "Any luck with my hammer?",
+                choices: [
+                    (
+                        text: "Here it is.",
+                        requires: [HasItem("hammer", 1)],
+                        effects: [TakeItem("hammer", 1), GiveItem("coin", 5), SetFlag("returned_hammer")],
+                        next: "reward",
+                    ),
+                    (text: "Not yet."),
+                ],
+            ),
+            "reward": (
+                text: "My hammer! Here, take these coins. You've earned them.",
+            ),
+            "grateful": (
+                text: "Back to work for me, thanks to you. Come by if you need anything forged.",
+                choices: [
+                    (
+                        text: "Could you set this crystal in something?",
+                        requires: [HasItem("crystal", 2), NotFlag("got_amulet")],
+                        effects: [TakeItem("crystal", 2), GiveItem("amulet", 1), SetFlag("got_amulet")],
+                        next: "amulet",
+                    ),
+                    (text: "Take care, Greta."),
+                ],
+            ),
+            "amulet": (
+                text: "Two of them, even! Give me a moment... There. An amulet fit for a hero. Wear it well.",
+            ),
+        },
+    ),
+
+    "tomas": (
+        entries: [
+            (requires: [Flag("gave_apples")], node: "content"),
+            (node: "hello"),
+        ],
+        nodes: {
+            "hello": (
+                text: "Eh? Oh, a visitor. My old knees can't manage the orchard anymore. I'd kill for three apples.",
+                choices: [
+                    (
+                        text: "Here are three apples.",
+                        requires: [HasItem("apple", 3)],
+                        effects: [TakeItem("apple", 3), GiveItem("lantern", 1), SetFlag("gave_apples")],
+                        next: "thanks",
+                    ),
+                    (text: "Where do apples grow around here?", next: "where"),
+                    (text: "Good luck with that."),
+                ],
+            ),
+            "where": (
+                text: "They fall all over the place. Wind takes 'em. Look around the fields.",
+                choices: [
+                    (text: "I'll bring you some.", next: "hello"),
+                ],
+            ),
+            "thanks": (
+                text: "Bless you! Here, have my lantern. I won't be going out at night anyway.",
+            ),
+            "content": (
+                text: "*munch* Best apples in years.",
+            ),
+        },
+    ),
+
+    "wren": (
+        entries: [
+            (node: "hello"),
+        ],
+        nodes: {
+            "hello": (
+                text: "Well met, traveller. The road is long, but the company is good.",
+                choices: [
+                    (text: "Have you seen a hammer?", requires: [Flag("met_greta"), NotFlag("returned_hammer")], next: "hammer"),
+                    (text: "Tell me about this place.", next: "lore"),
+                    (text: "Farewell."),
+                ],
+            ),
+            "hammer": (
+                text: "A hammer? Saw a crow drag something shiny toward the far south-east corner. Odd bird.",
+                choices: [
+                    (text: "Thanks!"),
+                ],
+            ),
+            "lore": (
+                text: "They call it Iron Horse, after the old railway. Never seen a train myself.",
+                choices: [
+                    (text: "What happened to it?", next: "railway"),
+                    (text: "Interesting. Something else...", next: "hello"),
+                ],
+            ),
+            "railway": (
+                text: "Rumour says the tracks are buried under the fields. Maybe someone will dig them up one day.",
+                choices: [
+                    (text: "Something else...", next: "hello"),
+                    (text: "Farewell."),
+                ],
+            ),
+        },
+    ),
+}

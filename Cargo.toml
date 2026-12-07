@@ -6,6 +6,10 @@ description = "A small 2D game built with macroquad."
 
 [dependencies]
 macroquad = "0.4"
+ron = "0.12.3"
+serde = { version = "1.0.229", features = ["derive"] }
+# Same glam version macroquad uses; enabling `serde` here lets us save/load `Vec2` directly.
+glam = { version = "0.27", features = ["serde"] }
 
 # Dependencies are compiled with optimizations even in debug builds,
 # which keeps the game smooth while iterating on our own code.

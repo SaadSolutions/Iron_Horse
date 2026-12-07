@@ -1,0 +1,43 @@
+// The world layout: its size, where the player starts,
+// and where characters and items are placed. Positions are (x, y) in pixels,
+// with (0, 0) at the top-left corner.
+(
+    size: (2400, 1600),
+    player_start: (600, 500),
+
+    npcs: [
+        (
+            id: "greta",
+            name: "Greta the Smith",
+            position: (800, 380),
+            color: (0.75, 0.35, 0.25),
+            dialogue: "greta",
+        ),
+        (
+            id: "tomas",
+            name: "Old Tomas",
+            position: (380, 720),
+            color: (0.45, 0.6, 0.3),
+            dialogue: "tomas",
+        ),
+        (
+            id: "wren",
+            name: "Wren the Wanderer",
+            position: (1500, 900),
+            color: (0.55, 0.4, 0.75),
+            dialogue: "wren",
+        ),
+    ],
+
+    items: [
+        (id: "apple_1", item: "apple", position: (520, 330)),
+        (id: "apple_2", item: "apple", position: (260, 980)),
+        (id: "apple_3", item: "apple", position: (1100, 640)),
+        (id: "apple_4", item: "apple", position: (1820, 420)),
+        (id: "hammer", item: "hammer", position: (2050, 1300)),
+        (id: "crystal_1", item: "crystal", position: (1700, 1180)),
+        (id: "crystal_2", item: "crystal", position: (300, 1450)),
+        (id: "mushroom_1", item: "mushroom", position: (1250, 1350)),
+        (id: "coin_1", item: "coin", position: (960, 820)),
+    ],
+)
